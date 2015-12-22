@@ -14,7 +14,7 @@
  * Docker
  * Pip
  * Puthon-dev
- * Vagrunt 
+ * Vagrant
 
 # Установка и запуск
 ## Установка
