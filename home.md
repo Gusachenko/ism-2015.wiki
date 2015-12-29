@@ -65,6 +65,7 @@ mongo:
 ~~~
 
 На удалённой машине нужно установить docker и дать права пользователю
+
 [Установить Docker Linux](http://docs.docker.com/linux/step_one/).
 
 Также нужно добавить пользователю ключ
@@ -83,6 +84,15 @@ $ sudo ./pglusterd.py start
 ~~~
 $ ./pgluster.py
 pgluster> help # получение списка команд
+~~~
+
+####Команды клиента
+~~~
+server up - up servers
+server status - return servers status
+server add %username% %ip% - add new server and connect it
+server remove %ip% - remove server
+client up - up client
 ~~~
 
 ####Проверка
