@@ -17,53 +17,114 @@
  * Vagrant
 
 # Установка и запуск
-## Установка
- * Выполнить sudo usermod -aG docker %user%
- * Выполнить pip install -r requirements.txt
- * В containers.yml добавить машины на которых установлен докер и пользователю прописан ключ
-
-## Структура containers.yml
-Сервер добавлять в credentials
 ~~~
-server:
-          name: glusterfs-server # имя контейнера
-          image: "farmatholin/glusterfs-server:latest" # докер образ
-          credentials:
-            - user: user # имя пользователя
-              key: "key/open_key" # путь к ключу 
-              ip: "192.168.94.134" # ip машины
+$ sudo apt-get install mongodb python-pip python-dev
+
+$ wget -qO- https://get.docker.com/ | sh
+$ sudo usermod -aG docker %user%
+
+$ pip install -r requirements.txt
+$ wget https://dl.bintray.com/mitchellh/vagrant/vagrant_1.6.0_x86_64.deb
+$ sudo dpkg -i vagrant_1.6.0_x86_64.deb
 ~~~
 
-## Запуск
+####Конфигурирование
 
+Используйте config.yml
+
+Поместите его в /etc/pgluster
+
+Также туда поместите Vagruntfile
+
+Рекомендуется поместить ключи в /etc/pgluster/key/
+
+Структура config.yml
 ~~~
-./pgluster.py
-pgluster> up
+glusterfs:
+      vol: ims # volume name
+      brick: "/gluster_volume" #brick path
+      vagrant_file: "/etc/pgluster/Vagrantfile" # path to Vagrantfile
+      server:
+          name: glusterfs-server #server name 
+          image: "farmatholin/glusterfs-server:latest" #server docker image
+          key: "/etc/pgluster/key/open_key" #path to key
+          
+      client:
+          name: glusterfs-client # client name
+          image: "farmatholin/glusterfs-client:latest" #client docker image
+          workers: 5 #workers count
+      web:
+          name: nginx-glusterfs # proxy name 
+          image: "farmatholin/glusterfs-client-nginx:latest" #proxy docker image
+          port: "9092" #client port
+mongo:
+      name: pgluster #db name 
+      host: localhost
+      port: 27017
+      server_collection: "servers" # server collection
 ~~~
 
-Выполнится развёртка контейнеров на удалённой машине, поднятие клиента и подключение его к серверу.
+На удалённой машине нужно установить docker и дать права пользователю
+[Установить Docker Linux](http://docs.docker.com/linux/step_one/).
 
-# Проверка
+Также нужно добавить пользователю ключ
+либо свой и в настройках указать путь, либо key/open_key.pub
+~~~
+wget -qO- https://get.docker.com/ | sh
+sudo usermod -aG docker %user%
+~~~
 
+####Запуск сервиса
+~~~
+$ sudo ./pglusterd.py start
+~~~
+
+####Запуск клиента
+~~~
+$ ./pgluster.py
+pgluster> help # получение списка команд
+~~~
+
+####Проверка
 ~~~
 curl http://localhost:9092/
+"Good morning sir"
 ~~~
 
-Ответ "Good morning sir"
+## Использование API
 
-## Создать объект
+#### Создать объект
+Отправить файл
 
 ~~~
 echo "Hello World" > mytestfile
-curl -v -X POST -T mytestfile http://localhost:9092/files
+curl -v -X POST -T mytestfile http://localhost:9092/files/mytestfile
 ~~~
 
-## Получение объекта
+#### Список файлов
+получить список файлов
+~~~
+curl http://localhost:9092/files
+~~~
+
+#### Удалить файл
+Удалить файл
+~~~
+curl -v -X REMOVE http://localhost:9092/files/<object_id>
+~~~
+
+#### Получение объекта
+Можно получить файл выполнив комманду:
 
 ~~~
 curl -v -X GET -o newfile http://localhost:9092/files/<object_id>
 cat newfile
 ~~~
+Участники:
+
+-Марин Владислав 0303
+
+-Гусаченко Глеб 0303
 
 # Проверка
  * Настроить минимум 1 машину для развёртки сервера
